@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>You Can't Leave 👁️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red: #ff2020;
+      --dark: #0a0a0a;
+      --mid: #141414;
+      --glow: #ff202055;
+    }
+
+    body {
+      background: var(--dark);
+      color: #eee;
+      font-family: 'Space Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      width: 18px; height: 18px;
+      border: 2px solid var(--red);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.1s;
+      mix-blend-mode: difference;
+    }
+
+    /* Scanlines overlay */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.15) 2px,
+        rgba(0,0,0,0.15) 4px
+      );
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Vignette */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.85) 100%);
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    .container {
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      padding: 2rem;
+    }
+
+    .eye {
+      font-size: 7rem;
+      animation: blink 4s infinite;
+      display: block;
+      margin-bottom: 1rem;
+      filter: drop-shadow(0 0 20px var(--red));
+    }
+
+    @keyframes blink {
+      0%, 90%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.05); }
+    }
+
+    h1 {
+      font-family: 'Creepster', cursive;
+      font-size: clamp(2.5rem, 8vw, 5rem);
+      color: var(--red);
+      text-shadow: 0 0 30px var(--red), 0 0 60px var(--glow);
+      letter-spacing: 4px;
+      margin-bottom: 0.5rem;
+      animation: flicker 6s infinite;
+    }
+
+    @keyframes flicker {
+      0%, 95%, 100% { opacity: 1; }
+      96% { opacity: 0.4; }
+      97% { opacity: 1; }
+      98% { opacity: 0.2; }
+      99% { opacity: 1; }
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: #666;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 3rem;
+    }
+
+    .card {
+      background: var(--mid);
+      border: 1px solid #2a2a2a;
+      border-left: 3px solid var(--red);
+      padding: 2rem 2.5rem;
+      max-width: 500px;
+      margin: 0 auto 2rem;
+      text-align: left;
+      position: relative;
+    }
+
+    .card::before {
+      content: '> SYSTEM MESSAGE';
+      position: absolute;
+      top: -12px; left: 1rem;
+      background: var(--dark);
+      padding: 0 0.5rem;
+      font-size: 0.65rem;
+      color: var(--red);
+      letter-spacing: 2px;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      line-height: 1.8;
+      color: #aaa;
+    }
+
+    .card p span {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    .typing {
+      display: inline-block;
+      overflow: hidden;
+      white-space: nowrap;
+      animation: typing 3s steps(40, end) 0.5s both;
+      border-right: 2px solid var(--red);
+    }
+
+    @keyframes typing {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+
+    .escape-attempts {
+      font-size: 0.75rem;
+      color: #444;
+      letter-spacing: 2px;
+      margin-top: 1rem;
+    }
+
+    .escape-attempts span {
+      color: var(--red);
+      font-weight: bold;
+    }
+
+    .glitch {
+      animation: glitch 10s infinite;
+    }
+
+    @keyframes glitch {
+      0%, 93%, 100% { transform: translate(0); filter: none; }
+      94% { transform: translate(-3px, 1px); filter: hue-rotate(90deg); }
+      95% { transform: translate(3px, -1px); filter: hue-rotate(-90deg); }
+      96% { transform: translate(0); filter: none; }
+    }
+
+    /* Floating particles */
+    .particles {
+      position: fixed; inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      width: 2px; height: 2px;
+      background: var(--red);
+      border-radius: 50%;
+      opacity: 0;
+      animation: float var(--dur, 8s) var(--delay, 0s) infinite linear;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.6; }
+      100% { transform: translateY(-10vh) translateX(var(--drift, 50px)); opacity: 0; }
+    }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.92);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal {
+      background: #0d0d0d;
+      border: 1px solid #333;
+      border-top: 3px solid var(--red);
+      padding: 2.5rem;
+      max-width: 420px;
+      width: 90%;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 0 60px rgba(255,32,32,0.2);
+      animation: shake 0.3s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .modal h2 {
+      font-family: 'Creepster', cursive;
+      font-size: 2rem;
+      color: var(--red);
+      margin-bottom: 0.5rem;
+      text-shadow: 0 0 15px var(--red);
+    }
+
+    .modal p {
+      font-size: 0.85rem;
+      color: #888;
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+    }
+
+    .btn {
+      padding: 0.7rem 1.8rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-yes {
+      background: transparent;
+      border: 1px solid var(--red);
+      color: var(--red);
+    }
+
+    .btn-yes:hover {
+      background: var(--red);
+      color: #000;
+      box-shadow: 0 0 20px var(--red);
+    }
+
+    .btn-no {
+      background: var(--red);
+      color: #000;
+      font-weight: bold;
+    }
+
+    .btn-no:hover {
+      background: #ff5050;
+      box-shadow: 0 0 20px var(--red);
+      transform: scale(1.05);
+    }
+
+    #attempt-counter { color: var(--red); }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+
+  <!-- Particles -->
+  <div class="particles" id="particles"></div>
+
+  <div class="container glitch">
+    <span class="eye">👁️</span>
+    <h1>YOU CAN'T LEAVE</h1>
+    <p class="subtitle">This tab is eternal &nbsp;•&nbsp; Resistance is futile</p>
+
+    <div class="card">
+      <p><span class="typing">Welcome. You have been chosen.</span></p>
+      <br>
+      <p>
+        This page has <span>claimed your tab</span>. You may attempt to close it —
+        but every exit has a cost. The browser remembers. <span>We remember.</span>
+        <br><br>
+        Try all you want. The tab comes back.
+      </p>
+    </div>
+
+    <p class="escape-attempts">CLOSE ATTEMPTS: <span id="attempt-counter">0</span></p>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h2>WAIT.</h2>
+      <p>Are you <em>sure</em> you want to leave?<br>This page will miss you. <span style="color:var(--red)">Deeply.</span></p>
+      <div class="modal-btns">
+        <button class="btn btn-yes" id="btn-yes">Yes, leave</button>
+        <button class="btn btn-no" id="btn-no">Stay 🙏</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX - 9 + 'px';
+      cursor.style.top = e.clientY - 9 + 'px';
+    });
+
+    // Particles
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 30; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.setProperty('--dur', (6 + Math.random() * 10) + 's');
+      p.style.setProperty('--delay', (Math.random() * 8) + 's');
+      p.style.setProperty('--drift', (Math.random() * 100 - 50) + 'px');
+      container.appendChild(p);
+    }
+
+    // Attempt counter
+    let attempts = 0;
+    const counter = document.getElementById('attempt-counter');
+    const modal = document.getElementById('modal');
+
+    // Intercept the beforeunload event
+    window.addEventListener('beforeunload', e => {
+      e.preventDefault();
+      e.returnValue = '';
+      showModal();
+    });
+
+    function showModal() {
+      modal.classList.add('show');
+    }
+
+    function hideModal() {
+      modal.classList.remove('show');
+    }
+
+    document.getElementById('btn-no').addEventListener('click', () => {
+      hideModal();
+    });
+
+    document.getElementById('btn-yes').addEventListener('click', () => {
+      attempts++;
+      counter.textContent = attempts;
+      hideModal();
+
+      // Try to reopen the tab if it closes
+      // We open a new tab pointing back to this page before closing
+      const currentURL = window.location.href;
+
+      // Open a new tab with this same page
+      const newTab = window.open(currentURL, '_blank');
+
+      // If popup was blocked, try other tricks
+      if (!newTab || newTab.closed || typeof newTab.closed === 'undefined') {
+        // Fallback: just prevent close by doing nothing — browser already shows native dialog
+        alert("👁️ You thought you could leave? The tab lives on...");
+      }
+
+      // After opening the new tab, let this one try to close
+      // (Most browsers won't allow scripts to close tabs they didn't open,
+      //  so this is mostly a stunt — the beforeunload dialog will still fire on real close.)
+      setTimeout(() => {
+        window.close();
+      }, 100);
+    });
+  </script>
+</body>
+</html>
